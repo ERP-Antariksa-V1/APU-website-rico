@@ -1,9 +1,46 @@
 <?php
 
 const RICO_PRODUCTS_API = 'https://antariksapu.com/api/products?brand=1';
+const RICO_PRODUCTS_CACHE_FILE = __DIR__ . '/cache/products.json';
+const RICO_PRODUCTS_CACHE_TTL = 900;
+
+function load_cached_rico_products(bool $allowStale = false): array
+{
+    if (! is_readable(RICO_PRODUCTS_CACHE_FILE)) {
+        return [];
+    }
+
+    $age = time() - (int) filemtime(RICO_PRODUCTS_CACHE_FILE);
+    if (! $allowStale && $age > RICO_PRODUCTS_CACHE_TTL) {
+        return [];
+    }
+
+    $decoded = json_decode((string) file_get_contents(RICO_PRODUCTS_CACHE_FILE), true);
+
+    return is_array($decoded) ? $decoded : [];
+}
+
+function save_rico_products_cache(array $products): void
+{
+    if ($products === []) {
+        return;
+    }
+
+    $dir = dirname(RICO_PRODUCTS_CACHE_FILE);
+    if (! is_dir($dir)) {
+        @mkdir($dir, 0755, true);
+    }
+
+    @file_put_contents(RICO_PRODUCTS_CACHE_FILE, json_encode($products));
+}
 
 function fetch_rico_products(): array
 {
+    $cached = load_cached_rico_products();
+    if ($cached !== []) {
+        return $cached;
+    }
+
     $json = false;
     if (function_exists('curl_init')) {
         $ch = curl_init(RICO_PRODUCTS_API);
@@ -20,12 +57,12 @@ function fetch_rico_products(): array
         $json = @file_get_contents(RICO_PRODUCTS_API, false, $ctx);
     }
     if ($json === false || $json === '') {
-        return [];
+        return load_cached_rico_products(true);
     }
 
     $decoded = json_decode($json, true);
-    if (!is_array($decoded) || empty($decoded['success']) || empty($decoded['data'])) {
-        return [];
+    if (! is_array($decoded) || empty($decoded['success']) || empty($decoded['data'])) {
+        return load_cached_rico_products(true);
     }
 
     $products = [];
@@ -44,6 +81,8 @@ function fetch_rico_products(): array
     }
 
     usort($products, static fn ($a, $b) => $a['id'] <=> $b['id']);
+
+    save_rico_products_cache($products);
 
     return $products;
 }
