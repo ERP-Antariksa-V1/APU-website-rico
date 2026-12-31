@@ -837,6 +837,7 @@ $products = fetch_rico_products();
     <script src="assets/js/count-to.js"></script>
     <script src="assets/js/YTPlayer.min.js"></script>
     <script src="assets/js/bootsnav.js"></script>
+    <script src="assets/js/jquery.nice-select.min.js"></script>
     <script src="assets/js/main.min.js"></script>
   
 </body>
