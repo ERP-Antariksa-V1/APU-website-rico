@@ -102,3 +102,14 @@ function create_product_contents(array $products): string
     }
     return $contents;
 }
+
+function create_footer_product_links(array $products): string
+{
+    $html = '';
+    foreach ($products as $product) {
+        $anchor = 'product' . (int) $product['id'];
+        $name = htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8');
+        $html .= '<li><a href="#' . $anchor . '"><i class="fas fa-arrow-right"></i> ' . $name . '</a></li>';
+    }
+    return $html;
+}

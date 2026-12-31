@@ -1,3 +1,7 @@
+<?php
+require_once __DIR__ . '/products-api.php';
+$products = fetch_rico_products();
+?>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -424,11 +428,6 @@
         </div>
     </div>
     <!-- End About -->
-    
-    <?php
-    require_once __DIR__ . '/products-api.php';
-    $products = fetch_rico_products();
-    ?>
 
     <!-- Start Departments -->
     <div id="produk" class="department-tabs default-padding">
@@ -768,12 +767,7 @@
                     <div class="f-item link">
                         <h4>Produk Kami</h4>
                         <ul>
-                            <?php
-                                foreach ($products as $product) {
-                                    $name = htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8');
-                                    echo '<li><a href="#produk"><i class="fas fa-arrow-right"></i> ' . $name . '</a></li>';
-                                }
-                            ?>
+                            <?= create_footer_product_links($products); ?>
                         </ul>
                     </div>
                 </div>
