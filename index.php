@@ -426,57 +426,8 @@
     <!-- End About -->
     
     <?php
-    // Load JSON data
-    $json_data = file_get_contents('product.json');
-    $products = json_decode($json_data, true)['products'];
-
-    // Function to create product tabs
-    function create_product_tabs($products) {
-        $tabs = '';
-        foreach ($products as $index => $product) {
-            $active_class = $index === 0 ? 'active' : '';
-            $aria_expanded = $index === 0 ? 'true' : 'false';
-            $product_id = "product" . $product['id'];
-            $tabs .= "
-                <li class=\"$active_class\">
-                    <a data-toggle=\"tab\" href=\"#$product_id\" aria-expanded=\"$aria_expanded\">
-                        {$product['name']}
-                    </a>
-                </li>
-            ";
-        }
-        return $tabs;
-    }
-
-    // Function to create product contents
-    function create_product_contents($products) {
-        $contents = '';
-        foreach ($products as $index => $product) {
-            $active_class = $index === 0 ? 'active in' : 'fade';
-            $product_id = "product" . $product['id'];
-            $price = number_format($product['price'], 0, ',', '.');
-            $contents .= "
-                <div id=\"$product_id\" class=\"tab-pane $active_class\">
-                    <div class=\"row\">
-                        <div class=\"info title\">
-                            <div class=\"thumb col-md-6\">
-                                <img src=\"{$product['image']}\" alt=\"Thumb\">
-                            </div>
-                            <div class=\"col-md-6\">
-                                <h3 style=\"margin-bottom: 5px !important;\">{$product['name']}</h3>
-                                <b style=\"color: #004080;\">Rp.$price</b>
-                                <p style=\"margin-top: 12px;\">
-                                    {$product['description']}
-                                </p>
-                                <a class=\"btn btn-theme border btn-md add-to-cart\" href=\"#\" data-unit=\"{$product['unit']}\" data-id=\"{$product['id']}\" data-name=\"{$product['name']}\" data-price=\"{$product['price']}\" data-image=\"{$product['image']}\"><i class=\"fa fa-cart-plus\" style=\"margin-right: 10px;\"></i>Add to cart</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            ";
-        }
-        return $contents;
-    }
+    require_once __DIR__ . '/products-api.php';
+    $products = fetch_rico_products();
     ?>
 
     <!-- Start Departments -->
@@ -818,11 +769,9 @@
                         <h4>Produk Kami</h4>
                         <ul>
                             <?php
-                                $json_data = file_get_contents('product.json');
-                                $products = json_decode($json_data, true);
-                                
-                                foreach ($products['products'] as $product) {
-                                    echo '<li><a href="#produk"><i class="fas fa-arrow-right"></i> ' . $product['name'] . '</a></li>';
+                                foreach ($products as $product) {
+                                    $name = htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8');
+                                    echo '<li><a href="#produk"><i class="fas fa-arrow-right"></i> ' . $name . '</a></li>';
                                 }
                             ?>
                         </ul>
