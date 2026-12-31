@@ -24,22 +24,6 @@
         });
         wow.init();
 
-        function showProductTab(hash) {
-            if (!hash || hash.indexOf('#product') !== 0) {
-                return;
-            }
-            var $tab = $('.department-tabs .nav-pills a[href="' + hash + '"]');
-            if ($tab.length) {
-                $tab.tab('show');
-            }
-        }
-        if (window.location.hash) {
-            showProductTab(window.location.hash);
-        }
-        $(document).on('click', '.f-item.link a[href^="#product"]', function() {
-            showProductTab($(this).attr('href'));
-        });
-
         /* ==================================================
             # Smooth Scroll
          ===============================================*/
